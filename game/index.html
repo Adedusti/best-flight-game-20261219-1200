@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyward Post — The Dawn Mail Run</title>
+<meta name="description" content="Pilot the mail plane Kestrel on a dawn delivery run over coast, canyon and harbour town. Thread the rings, dodge the storms, land before the town wakes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b2a4a'/%3E%3Ccircle cx='32' cy='38' r='13' fill='%23ffb347'/%3E%3Cpath d='M8 40 L56 40 L44 30 L36 30 L40 20 L34 20 L28 30 L14 30 Z' fill='%23f4f0e6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="800" aria-label="Skyward Post flight view"></canvas>
+
+  <!-- Toast line for in-flight announcements -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Title / briefing -->
+  <section id="overlay-title" class="overlay overlay-left">
+    <div class="panel panel-title">
+      <p class="kicker">✉ &nbsp;DAWN MAIL SERVICE · ROUTE 7</p>
+      <h1>Skyward Post</h1>
+      <p class="subtitle">The Dawn Mail Run</p>
+      <p class="brief">
+        Pilot the little mail plane <em>Kestrel</em> over coast, canyon and
+        harbour town. Thread every glowing route ring in order, dodge storm
+        cells, birds and radio masts, mind your fuel — then line up on the
+        runway lights and bring her home before the town wakes.
+      </p>
+
+      <fieldset class="choice-group">
+        <legend>Route difficulty</legend>
+        <div class="choice-row" id="difficulty-row">
+          <button type="button" class="choice" data-difficulty="easy">
+            <strong>Easy Breeze</strong><span>Wide rings · calm air</span>
+          </button>
+          <button type="button" class="choice is-selected" data-difficulty="normal">
+            <strong>Mail Run</strong><span>The classic route</span>
+          </button>
+          <button type="button" class="choice" data-difficulty="hard">
+            <strong>Storm Post</strong><span>Tight rings · gusty</span>
+          </button>
+        </div>
+      </fieldset>
+
+      <fieldset class="choice-group">
+        <legend>Kestrel paint</legend>
+        <div class="choice-row" id="color-row">
+          <button type="button" class="swatch is-selected" data-color="cream" aria-label="Cream and red paint"><i style="--sw:#f2e7cf;--sw2:#c8432b"></i>Cream</button>
+          <button type="button" class="swatch" data-color="teal" aria-label="Teal paint"><i style="--sw:#2e8f86;--sw2:#f4d35e"></i>Teal</button>
+          <button type="button" class="swatch" data-color="sunset" aria-label="Sunset orange paint"><i style="--sw:#e2703a;--sw2:#5b2a86"></i>Sunset</button>
+          <button type="button" class="swatch" data-color="navy" aria-label="Navy paint"><i style="--sw:#2b3a67;--sw2:#e8e4d8"></i>Navy</button>
+        </div>
+      </fieldset>
+
+      <button type="button" id="btn-start" class="btn btn-primary">▶ &nbsp;Take off</button>
+      <button type="button" id="btn-help-title" class="btn btn-ghost">How to fly (H)</button>
+      <p class="controls-line">
+        Mouse steers · <kbd>A</kbd><kbd>D</kbd> bank · <kbd>W</kbd><kbd>S</kbd> climb / dive ·
+        <kbd>Shift</kbd> boost · <kbd>Space</kbd> brake · <kbd>P</kbd> pause · <kbd>M</kbd> mute
+      </p>
+    </div>
+  </section>
+
+  <!-- Help -->
+  <section id="overlay-help" class="overlay overlay-center" hidden>
+    <div class="panel panel-help">
+      <h2>How to fly the Kestrel</h2>
+      <div class="help-grid">
+        <div>
+          <h3>Controls</h3>
+          <ul>
+            <li><b>Mouse</b> — steer toward the pointer</li>
+            <li><b>A / D</b> or <b>← / →</b> — bank left / right</li>
+            <li><b>W / S</b> or <b>↑ / ↓</b> — climb / dive</li>
+            <li><b>Shift</b> — boost (burns extra fuel)</li>
+            <li><b>Space</b> — brake for tight rings &amp; landing</li>
+            <li><b>H</b> help · <b>P</b> pause · <b>M</b> mute</li>
+          </ul>
+        </div>
+        <div>
+          <h3>The run</h3>
+          <ul>
+            <li>Fly through the <b class="gold">glowing ring</b> — the arrow always points to the next one.</li>
+            <li><b class="amber">Amber rings</b> top up your fuel.</li>
+            <li>Chain rings quickly to build your <b>combo</b>.</li>
+            <li>Storm cells, bird flocks and radio masts damage the hull.</li>
+            <li>Watch the <b>ALT / SPEED / HDG</b> readouts and the lit gauges.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Landing</h3>
+          <ul>
+            <li>After the last ring, follow the arrow to the runway.</li>
+            <li>Line up with the approach lights, heading north.</li>
+            <li>Touch down gently: <b>under 100 kt</b>, shallow descent, on the strip.</li>
+            <li>Too fast, too steep or off the strip ends the run.</li>
+          </ul>
+        </div>
+      </div>
+      <button type="button" id="btn-help-close" class="btn btn-primary">Back to flying</button>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="overlay-pause" class="overlay overlay-center" hidden>
+    <div class="panel panel-small">
+      <h2>Paused</h2>
+      <p class="brief">The Kestrel is holding her course. The mail can wait a moment.</p>
+      <button type="button" id="btn-resume" class="btn btn-primary">Resume flight</button>
+      <button type="button" id="btn-restart-pause" class="btn btn-ghost">Restart the run</button>
+      <button type="button" id="btn-quit-pause" class="btn btn-ghost">Back to briefing</button>
+    </div>
+  </section>
+
+  <!-- End of run: victory or defeat, filled by the engine -->
+  <section id="overlay-end" class="overlay overlay-center" hidden>
+    <div class="panel panel-end">
+      <p class="kicker" id="end-kicker">ROUTE 7 · DELIVERY REPORT</p>
+      <h2 id="end-title">Mail delivered!</h2>
+      <p class="brief" id="end-message"></p>
+      <div class="grade-badge" id="end-grade" aria-label="Run grade">S</div>
+      <dl class="stats" id="end-stats"></dl>
+      <div class="end-actions">
+        <button type="button" id="btn-rematch" class="btn btn-primary">Fly it again</button>
+        <button type="button" id="btn-change" class="btn btn-ghost">Change difficulty</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Corner buttons, always reachable -->
+  <nav id="corner-bar" aria-label="Game options">
+    <button type="button" id="btn-mute" class="corner-btn" title="Mute (M)">🔊</button>
+    <button type="button" id="btn-pause" class="corner-btn" title="Pause (P)">⏸</button>
+    <button type="button" id="btn-help" class="corner-btn" title="Help (H)">?</button>
+  </nav>
+</main>
+<script src="src/config.js"></script>
+<script src="src/world.js"></script>
+<script src="src/state.js"></script>
+<script src="src/plane.js"></script>
+<script src="src/render.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/input.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/shots.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

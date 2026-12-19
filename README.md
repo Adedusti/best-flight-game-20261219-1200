@@ -22,7 +22,8 @@ Mouse steers the plane toward the pointer; `A`/`D` or `←`/`→` bank,
 
 ## Layout
 
-- `game/` — the static game (HTML, CSS, ES modules under `game/src/`)
+- `game/` — the static game (HTML, CSS, and classic scripts under
+  `game/src/`, so it opens straight from disk with no server)
 - `screenshots/` — renders of the game itself
 - `main.ts` — hands the game in: copies `game/` and `screenshots/` to the
   output directory and writes `dossier.json` with the vendored library
